@@ -38,3 +38,6 @@ __pycache__/
 
 # CMake build trees (ORB_SLAM3 node and anything else built locally)
 /build/
+
+# Playwright MCP scratch output
+/.playwright-mcp/

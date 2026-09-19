@@ -3,6 +3,7 @@
 Kept separate from the WebSocket/HTTP plumbing so the translation from
 ORB_SLAM3 output to the pose schema can be tested without a board or a socket.
 """
+import collections
 import json
 import math
 import struct
@@ -57,6 +58,8 @@ class SlamBridge:
         # Held so a non-tracking frame reports the last known pose instead of
         # whatever TrackMonocular left in its return value.
         self.last_pose = dict(position=[0., 0., 0.], quaternion_xyzw=[0., 0., 0., 1.])
+        # Non-JSON lines seen on the node's stdout, kept bounded for diagnosis.
+        self.stray_output = collections.deque(maxlen=20)
         self.process = subprocess.Popen(
             [str(node), str(vocabulary), str(settings)],
             stdin=subprocess.PIPE, stdout=subprocess.PIPE, bufsize=0)
@@ -72,9 +75,16 @@ class SlamBridge:
         # Source-relative, like the ArUco path: board and Mac clocks are unrelated.
         relative_ns = max(0, capture_ns - self.origin_ns)
         self.process.stdin.write(pack_frame(jpeg, relative_ns / 1e9))
-        line = self.process.stdout.readline()
-        if not line:
-            raise RuntimeError('orbslam3_node exited: ' + str(self.process.poll()))
+        # The node sends ORB_SLAM3's own logging to stderr, so stdout should be
+        # pure JSON. Skip anything else rather than dropping the frame: a stray
+        # line from a library is not a reason to tear down the SLAM session.
+        while True:
+            line = self.process.stdout.readline()
+            if not line:
+                raise RuntimeError('orbslam3_node exited: ' + str(self.process.poll()))
+            if line.lstrip().startswith(b'{'):
+                break
+            self.stray_output.append(line.rstrip()[:200])
         record = json.loads(line)
         if 'state' not in record:
             return None, record  # e.g. a frame the node could not decode

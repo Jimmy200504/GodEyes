@@ -75,6 +75,12 @@ int main(int argc, char **argv) {
         return 2;
     }
 
+    // ORB_SLAM3 logs to std::cout throughout, which would interleave with the
+    // pose JSON and leave the reader parsing half a line. Send everything it
+    // writes to stderr instead; this process's own output goes through C stdio,
+    // so stdout carries nothing but one JSON object per frame.
+    std::cout.rdbuf(std::cerr.rdbuf());
+
     // bUseViewer = false; see the file header.
     ORB_SLAM3::System slam(argv[1], argv[2], ORB_SLAM3::System::MONOCULAR, false);
 
