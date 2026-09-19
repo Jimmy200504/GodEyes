@@ -1,0 +1,58 @@
+%YAML:1.0
+
+# ORB_SLAM3 monocular settings for the head-mounted Logitech C270 at 640x480.
+#
+# Intrinsics are copied verbatim from pose/calibrations/logitech-c270-640x480.json
+# (the same calibration the ArUco path uses), so both trackers see the same camera.
+# Regenerate with pose/orbslam3/make_settings.py if that calibration changes.
+
+File.version: "1.0"
+
+Camera.type: "PinHole"
+
+Camera1.fx: 734.8735839619336
+Camera1.fy: 735.0329114411439
+Camera1.cx: 321.1001975610948
+Camera1.cy: 260.1644588446821
+
+Camera1.k1: -0.022903096529020072
+Camera1.k2: 1.1864634796928237
+Camera1.p1: 0.0010549687164440916
+Camera1.p2: -0.0031364946635430834
+Camera1.k3: -3.3962905091070685
+
+# The board streams at 640x480; frame_stream.py rejects anything else.
+Camera.width: 640
+Camera.height: 480
+
+# Nominal capture rate of the stream. ORB_SLAM3 uses this only for keyframe
+# heuristics, and the node feeds real per-frame timestamps regardless.
+Camera.fps: 30
+
+# orbslam3_node.cc decodes with IMREAD_GRAYSCALE, so channel order is ignored.
+Camera.RGB: 1
+
+#--------------------------------------------------------------------------------------------
+# ORB Parameters
+#--------------------------------------------------------------------------------------------
+
+ORBextractor.nFeatures: 1000
+ORBextractor.scaleFactor: 1.2
+ORBextractor.nLevels: 8
+ORBextractor.iniThFAST: 20
+ORBextractor.minThFAST: 7
+
+#--------------------------------------------------------------------------------------------
+# Viewer Parameters (unused: the node runs with bUseViewer=false)
+#--------------------------------------------------------------------------------------------
+
+Viewer.KeyFrameSize: 0.05
+Viewer.KeyFrameLineWidth: 1.0
+Viewer.GraphLineWidth: 0.9
+Viewer.PointSize: 2.0
+Viewer.CameraSize: 0.08
+Viewer.CameraLineWidth: 3.0
+Viewer.ViewpointX: 0.0
+Viewer.ViewpointY: -0.7
+Viewer.ViewpointZ: -1.8
+Viewer.ViewpointF: 500.0

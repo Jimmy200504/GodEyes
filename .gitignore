@@ -35,3 +35,6 @@ __pycache__/
 /calibration/
 /camera.json
 /marker-B.png
+
+# CMake build trees (ORB_SLAM3 node and anything else built locally)
+/build/
